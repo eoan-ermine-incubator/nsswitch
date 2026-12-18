@@ -12,6 +12,14 @@ option(NSSWITCH_BUILD_WASM_EXAMPLE "Build WASM example" OFF)
 
 enable_testing()
 
+if (MSVC)
+    set(NSSWITCH_WARNING_FLAGS /W4 /WX)
+else()
+    set(NSSWITCH_WARNING_FLAGS
+        -Wall -Wextra -Wpedantic -Wconversion -Werror
+    )
+endif()
+
 include(FetchContent)
 
 add_library(nsswitch INTERFACE)

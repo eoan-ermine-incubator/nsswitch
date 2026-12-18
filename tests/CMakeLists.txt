@@ -15,6 +15,9 @@ foreach(source IN LISTS NSSWITCH_TEST_SOURCES)
       GTest::gtest_main
       nsswitch
   )
+  target_compile_options(nsswitch_${source}_test PRIVATE
+      ${NSSWITCH_WARNING_FLAGS}
+  )
 
   gtest_discover_tests(nsswitch_${source}_test)
 endforeach()
