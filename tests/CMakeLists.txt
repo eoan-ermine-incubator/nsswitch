@@ -3,6 +3,7 @@ include(GoogleTest)
 set(NSSWITCH_TEST_SOURCES
     altlinux_man
     freeBSD_man
+    insights_core
     linux_man
     sberlinux_man
     tldp
