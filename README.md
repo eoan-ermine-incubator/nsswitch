@@ -64,6 +64,12 @@ add_subdirectory(external/nsswitch)
 target_link_libraries(<insert-your-target-here> PRIVATE nsswitch::nsswitch)
 ```
 
+## Syntax
+
+A `#` starts a comment anywhere on a line and runs to the end of the
+line. This is more permissive than glibc, which only treats lines whose
+first non-whitespace character is `#` as comments.
+
 ## API Reference
 
 [nsswitch/nsswitch.h](include/nsswitch/nsswitch.h)
