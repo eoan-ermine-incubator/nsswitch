@@ -44,6 +44,10 @@ networks: files [SUCCESS=merge NOTFOUND=continue]
         document.getElementById("run").addEventListener("click", function () {
             var text = document.getElementById("input").value;
             var ptr = parse(text);
+            if (ptr === 0) {
+                document.getElementById("output").textContent = "Error: out of memory";
+                return;
+            }
             var result = Module.UTF8ToString(ptr);
             freeString(ptr);
             document.getElementById("output").textContent = result;
