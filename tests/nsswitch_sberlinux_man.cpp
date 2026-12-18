@@ -12,7 +12,7 @@ group:     db files
 )";
 
   std::expected<nsswitch::Config, nsswitch::ParseError> result =
-      std::unexpected(nsswitch::ParseError{0, ""});
+      std::unexpected(nsswitch::ParseError{0, 0, ""});
 
   EXPECT_NO_THROW(result = nsswitch::parse(input));
 
@@ -62,7 +62,7 @@ rpc:        files
 )";
 
   std::expected<nsswitch::Config, nsswitch::ParseError> result =
-      std::unexpected(nsswitch::ParseError{0, ""});
+      std::unexpected(nsswitch::ParseError{0, 0, ""});
 
   EXPECT_NO_THROW(result = nsswitch::parse(input));
 

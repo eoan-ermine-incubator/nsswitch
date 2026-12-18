@@ -99,6 +99,7 @@ struct Config {
 
 struct ParseError {
     std::size_t line;
+    std::size_t column;
     std::string message;
 };
 
@@ -133,8 +134,8 @@ networks: files [SUCCESS=merge NOTFOUND=continue]
     if (!result) {
         const auto& error = result.error();
 
-        std::cerr << "Line " << error.line << ": " << error.message
-                  << '\n';
+        std::cerr << "Line " << error.line << ", column "
+                  << error.column << ": " << error.message << '\n';
 
         return 1;
     }

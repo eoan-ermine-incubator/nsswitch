@@ -18,8 +18,8 @@ networks: files [SUCCESS=merge NOTFOUND=continue]
     if (!result) {
         const auto& error = result.error();
 
-        std::cerr << "Line " << error.line << ": " << error.message
-                  << '\n';
+        std::cerr << "Line " << error.line << ", column "
+                  << error.column << ": " << error.message << '\n';
 
         return 1;
     }

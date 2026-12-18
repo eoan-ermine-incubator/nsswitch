@@ -60,6 +60,7 @@ inline std::string to_string(Criterion::Action action) {
 
 struct ParseError {
   std::size_t line;
+  std::size_t column;
   std::string message;
 };
 
@@ -153,8 +154,9 @@ private:
   std::string_view input_;
 
   [[nodiscard]]
-  static ParseError make_error(std::size_t line, std::string message) {
-    return {line, std::move(message)};
+  static ParseError make_error(std::size_t line, std::size_t column,
+                               std::string message) {
+    return {line, column, std::move(message)};
   }
 
   [[nodiscard]]
@@ -166,6 +168,13 @@ private:
       line = line.substr(0, comment);
     }
 
+    std::size_t leading = 0;
+
+    while (leading < line.size() && std::isspace(line[leading]))
+      ++leading;
+
+    const std::size_t base_column = leading + 1;
+
     line = trim(line);
 
     if (line.empty())
@@ -174,14 +183,21 @@ private:
     const auto colon = line.find(':');
 
     if (colon == std::string_view::npos) {
-      return std::unexpected(
-          make_error(line_number, "expected ':' after database name"));
+      std::size_t token_end = 0;
+
+      while (token_end < line.size() && !std::isspace(line[token_end]))
+        ++token_end;
+
+      return std::unexpected(make_error(
+          line_number, base_column + token_end,
+          "expected ':' after database name"));
     }
 
     const auto database = trim(line.substr(0, colon));
 
     if (database.empty()) {
-      return std::unexpected(make_error(line_number, "empty database name"));
+      return std::unexpected(make_error(
+          line_number, base_column + colon, "empty database name"));
     }
 
     for (std::size_t i = 0; i < database.size(); ++i) {
@@ -189,7 +205,7 @@ private:
 
       if (std::isspace(c) || c == '[' || c == ']' || c == ':' || c == '=') {
         return std::unexpected(
-            make_error(line_number, "invalid database name"));
+            make_error(line_number, base_column + i, "invalid database name"));
       }
     }
 
@@ -208,18 +224,21 @@ private:
       if (line[pos] == '[') {
         if (entry.services.empty()) {
           return std::unexpected(make_error(
-              line_number, "criterion block has no preceding service"));
+              line_number, base_column + pos,
+              "criterion block has no preceding service"));
         }
 
         const auto close = line.find(']', pos + 1);
 
         if (close == std::string_view::npos) {
-          return std::unexpected(
-              make_error(line_number, "unterminated criterion block"));
+          return std::unexpected(make_error(
+              line_number, base_column + pos,
+              "unterminated criterion block"));
         }
 
         auto result = parse_criterions(line.substr(pos + 1, close - pos - 1),
-                                       line_number, pos + 2);
+                                       line_number,
+                                       base_column + pos + 1);
 
         if (!result)
           return std::unexpected(result.error());
@@ -237,16 +256,17 @@ private:
       while (pos < line.size() && !std::isspace(line[pos]) &&
              line[pos] != '[') {
         if (line[pos] == ']' || line[pos] == '=' || line[pos] == '#') {
-          return std::unexpected(
-              make_error(line_number, "invalid character in service name"));
+          return std::unexpected(make_error(
+              line_number, base_column + pos,
+              "invalid character in service name"));
         }
 
         ++pos;
       }
 
       if (start == pos) {
-        return std::unexpected(
-            make_error(line_number, "expected service name"));
+        return std::unexpected(make_error(
+            line_number, base_column + pos, "expected service name"));
       }
 
       Service service;
@@ -256,8 +276,9 @@ private:
     }
 
     if (entry.services.empty()) {
-      return std::unexpected(
-          make_error(line_number, "expected at least one service"));
+      return std::unexpected(make_error(
+          line_number, base_column + line.size(),
+          "expected at least one service"));
     }
 
     config.entries.push_back(std::move(entry));
@@ -284,6 +305,7 @@ private:
         ++pos;
 
       auto token = body.substr(start, pos - start);
+      const auto token_column = column_offset + start;
       bool inversion = false;
 
       if (!token.empty() && token.front() == '!') {
@@ -296,9 +318,10 @@ private:
       if (eq == std::string_view::npos ||
           token.find('=', eq + 1) != std::string_view::npos) {
         return std::unexpected(
-            make_error(line_number, "expected STATUS=ACTION"));
+            make_error(line_number, token_column, "expected STATUS=ACTION"));
       }
 
+      const auto status_column = token_column + (inversion ? 1 : 0);
       const auto status_text = uppercase(token.substr(0, eq));
 
       const auto action_text = uppercase(token.substr(eq + 1));
@@ -306,13 +329,15 @@ private:
       auto status = parse_status(status_text);
 
       if (!status) {
-        return std::unexpected(make_error(line_number, status.error()));
+        return std::unexpected(
+            make_error(line_number, status_column, status.error()));
       }
 
       auto action = parse_action(action_text);
 
       if (!action) {
-        return std::unexpected(make_error(line_number, action.error()));
+        return std::unexpected(
+            make_error(line_number, status_column + eq + 1, action.error()));
       }
 
       result.push_back(Criterion{
@@ -320,7 +345,8 @@ private:
     }
 
     if (result.empty()) {
-      return std::unexpected(make_error(line_number, "empty criterion block"));
+      return std::unexpected(make_error(
+          line_number, column_offset + body.size(), "empty criterion block"));
     }
 
     return result;
