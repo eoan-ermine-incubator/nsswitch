@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cctype>
 #include <cstddef>
 #include <expected>
 #include <string>
@@ -95,22 +94,32 @@ parse_action(std::string_view value) {
 }
 
 [[nodiscard]]
+constexpr bool is_space(char c) noexcept {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' ||
+         c == '\f';
+}
+
+[[nodiscard]]
 inline std::string uppercase(std::string_view value) {
   std::string result;
   result.reserve(value.size());
 
-  for (char c : value)
-    result.push_back(std::toupper(c));
+  for (char c : value) {
+    if (c >= 'a' && c <= 'z')
+      result.push_back(static_cast<char>(c - 'a' + 'A'));
+    else
+      result.push_back(c);
+  }
 
   return result;
 }
 
 [[nodiscard]]
 inline std::string_view trim(std::string_view value) noexcept {
-  while (!value.empty() && std::isspace(value.front()))
+  while (!value.empty() && is_space(value.front()))
     value.remove_prefix(1);
 
-  while (!value.empty() && std::isspace(value.back()))
+  while (!value.empty() && is_space(value.back()))
     value.remove_suffix(1);
 
   return value;
@@ -170,7 +179,7 @@ private:
 
     std::size_t leading = 0;
 
-    while (leading < line.size() && std::isspace(line[leading]))
+    while (leading < line.size() && is_space(line[leading]))
       ++leading;
 
     const std::size_t base_column = leading + 1;
@@ -185,7 +194,7 @@ private:
     if (colon == std::string_view::npos) {
       std::size_t token_end = 0;
 
-      while (token_end < line.size() && !std::isspace(line[token_end]))
+      while (token_end < line.size() && !is_space(line[token_end]))
         ++token_end;
 
       return std::unexpected(make_error(
@@ -203,7 +212,7 @@ private:
     for (std::size_t i = 0; i < database.size(); ++i) {
       const char c = database[i];
 
-      if (std::isspace(c) || c == '[' || c == ']' || c == ':' || c == '=') {
+      if (is_space(c) || c == '[' || c == ']' || c == ':' || c == '=') {
         return std::unexpected(
             make_error(line_number, base_column + i, "invalid database name"));
       }
@@ -215,7 +224,7 @@ private:
     std::size_t pos = colon + 1;
 
     while (pos < line.size()) {
-      while (pos < line.size() && std::isspace(line[pos]))
+      while (pos < line.size() && is_space(line[pos]))
         ++pos;
 
       if (pos == line.size())
@@ -253,7 +262,7 @@ private:
 
       const auto start = pos;
 
-      while (pos < line.size() && !std::isspace(line[pos]) &&
+      while (pos < line.size() && !is_space(line[pos]) &&
              line[pos] != '[') {
         if (line[pos] == ']' || line[pos] == '=' || line[pos] == '#') {
           return std::unexpected(make_error(
@@ -293,7 +302,7 @@ private:
     std::size_t pos = 0;
 
     while (pos < body.size()) {
-      while (pos < body.size() && std::isspace(body[pos]))
+      while (pos < body.size() && is_space(body[pos]))
         ++pos;
 
       if (pos == body.size())
@@ -301,7 +310,7 @@ private:
 
       const auto start = pos;
 
-      while (pos < body.size() && !std::isspace(body[pos]))
+      while (pos < body.size() && !is_space(body[pos]))
         ++pos;
 
       auto token = body.substr(start, pos - start);
