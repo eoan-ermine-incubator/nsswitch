@@ -165,7 +165,7 @@ networks: files [SUCCESS=merge NOTFOUND=continue]
 Output:
 
 ```bash
-eoanermine@eoanermine:~/nsswitch/build$ ./examples/nswitch_example
+eoanermine@eoanermine:~/nsswitch/build$ ./examples/nsswitch_example
 passwd:
   files
   systemd
