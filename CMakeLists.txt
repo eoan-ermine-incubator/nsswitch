@@ -10,6 +10,8 @@ option(NSSWITCH_BUILD_TESTS "Build tests" ON)
 option(NSSWITCH_BUILD_EXAMPLES "Build examples" ON)
 option(NSSWITCH_BUILD_WASM_EXAMPLE "Build WASM example" OFF)
 
+enable_testing()
+
 include(FetchContent)
 
 add_library(nsswitch INTERFACE)

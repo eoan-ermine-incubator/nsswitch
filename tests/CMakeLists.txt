@@ -1,4 +1,3 @@
-enable_testing()
 include(GoogleTest)
 
 set(NSSWITCH_TEST_SOURCES
