@@ -264,7 +264,7 @@ private:
 
       while (pos < line.size() && !is_space(line[pos]) &&
              line[pos] != '[') {
-        if (line[pos] == ']' || line[pos] == '=' || line[pos] == '#') {
+        if (line[pos] == ']' || line[pos] == '=') {
           return std::unexpected(make_error(
               line_number, base_column + pos,
               "invalid character in service name"));
